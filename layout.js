@@ -11,7 +11,9 @@
     { label: "Healthcare", href: "healthcare.html" },
     { label: "Systems & AI", href: "systems.html" },
     { label: "Advocacy", href: "advocacy.html" },
+    { label: "Legislation", href: "legislation.html" },
     { label: "Writing", href: "writing.html" },
+    { label: "Resources", href: "resources.html" },
     { label: "CV", href: "cv.html" },
     { label: "Gallery", href: "gallery.html" }
   ];
