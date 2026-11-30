@@ -19,3 +19,7 @@ npm-debug.log*
 # Local bootstrap/deploy scripts (never ship)
 _dl*.ps1
 _dl*.txt
+
+# Media files exceeding Cloudflare limits
+*.m4a
+*.mp4
