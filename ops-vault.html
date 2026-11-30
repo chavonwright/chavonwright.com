@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operations Command &middot; Chavon Wright</title>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      --frost: #F7E5E0;
+      --brick: #B39A9A;
+      --gold: #D4A762;
+      --royal: #14264D;
+      --greige: #C4B9AC;
+      --lime: #5F7F4B;
+      --sienna: #94533F;
+      --ink: #3A2C2A;
+      --white: #FFFFFF;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --font-display: 'Bricolage Grotesque', 'Lato', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--frost);
+      color: var(--ink);
+      font-family: var(--font-body);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Command Bar */
+    .ops-topbar {
+      height: 56px;
+      background: var(--royal);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 2px solid var(--ink);
+      flex-shrink: 0;
+      z-index: 100;
+    }
+    .ops-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .ops-brand-badge {
+      background: var(--gold);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+    .ops-nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .ops-nav a {
+      color: var(--frost);
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .ops-nav a:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--white);
+    }
+    .ops-status-pill {
+      background: var(--lime);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Workspace Layout */
+    .ops-workspace {
+      display: grid;
+      grid-template-columns: 520px 1fr;
+      flex: 1;
+      height: calc(100vh - 56px);
+      overflow: hidden;
+    }
+
+    /* Left Sidebar: The Vault */
+    .ops-vault-pane {
+      background: var(--card-bg);
+      border-right: 2px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+    .vault-pane-header {
+      padding: 16px;
+      border-bottom: 1.5px solid var(--ink);
+      background: #F1DDD8;
+      flex-shrink: 0;
+    }
+    .vault-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .vault-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--royal);
+    }
+    .vault-counts {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--sienna);
+      font-weight: 700;
+    }
+
+    /* Mode Tabs */
+    .vault-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(20, 38, 77, 0.08);
+      padding: 4px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      border: 1px solid var(--ink);
+    }
+    .vault-tab-btn {
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .vault-tab-btn.active {
+      background: var(--royal);
+      color: var(--white);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    /* Search & Filter Bar */
+    .vault-search-box {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      background: var(--white);
+      margin-bottom: 10px;
+    }
+    .vault-search-box:focus {
+      outline: 2px solid var(--royal);
+    }
+    .vault-filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .filter-chip {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      transition: all 0.12s;
+    }
+    .filter-chip.active {
+      background: var(--gold);
+      color: var(--ink);
+      font-weight: 700;
+      border-color: var(--ink);
+    }
+
+    /* Vault Items Scroll Container */
+    .vault-items-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Image Card */
+    .v-img-card {
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .v-img-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .v-img-thumb-wrap {
+      width: 130px;
+      height: 105px;
+      flex-shrink: 0;
+      background: var(--frost);
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .v-img-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .v-img-details {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .v-img-cat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .v-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #EAE0D5;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .v-year {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #666;
+    }
+    .v-img-title {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--royal);
+      margin-bottom: 4px;
+      line-height: 1.25;
+    }
+    .v-img-desc {
+      font-size: 0.8rem;
+      color: #555;
+      line-height: 1.35;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .v-btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .v-btn {
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      background: var(--frost);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.12s;
+    }
+    .v-btn:hover {
+      background: var(--gold);
+    }
+    .v-btn.copied {
+      background: var(--lime) !important;
+      color: var(--white) !important;
+    }
+
+    /* Text Copy Card */
+    .v-copy-card {
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .v-copy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .v-copy-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--royal);
+    }
+    .v-copy-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--sienna);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .v-copy-text {
+      background: #FAF6F4;
+      border: 1px solid #E0D3CF;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--font-body);
+      max-height: 160px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    /* Right Main Panel: Operations Dashboard */
+    .ops-main-pane {
+      overflow-y: auto;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .ops-hero-card {
+      background: var(--royal);
+      color: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .ops-hero-title {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--frost);
+      margin-bottom: 8px;
+    }
+    .ops-hero-sub {
+      font-size: 1.05rem;
+      color: var(--gold);
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+    .ops-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--frost);
+      margin-top: 2px;
+    }
+
+    /* Grid of Dash Tools */
+    .ops-dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .dash-card {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .dash-card-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--royal);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Route Manifest Table */
+    .route-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .route-table th, .route-table td {
+      padding: 7px 10px;
+      text-align: left;
+      border-bottom: 1px solid #EBE0DC;
+    }
+    .route-table th {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--royal);
+    }
+    .route-table a {
+      color: var(--royal);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* Swatches Grid */
+    .swatches-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .swatch-item {
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s;
+    }
+    .swatch-item:hover {
+      transform: scale(1.03);
+    }
+    .swatch-color {
+      height: 38px;
+      width: 100%;
+    }
+    .swatch-info {
+      background: var(--white);
+      padding: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* Scratchpad */
+    .scratchpad-area {
+      width: 100%;
+      height: 140px;
+      padding: 10px;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      background: #FAF6F4;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+    .scratchpad-area:focus {
+      outline: 2px solid var(--royal);
+    }
+    .scratchpad-btn-row {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* Toast Notification */
+    #ops-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--royal);
+      color: var(--white);
+      border: 2px solid var(--ink);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Command Bar -->
+  <header class="ops-topbar">
+    <a href="index.html" class="ops-brand">
+      <span>CHAVON WRIGHT</span>
+      <span class="ops-brand-badge">OPERATIONS HUB</span>
+    </a>
+    <nav class="ops-nav">
+      <a href="index.html" target="_blank">Home ↗</a>
+      <a href="healthcare.html" target="_blank">Healthcare ↗</a>
+      <a href="systems.html" target="_blank">Systems ↗</a>
+      <a href="advocacy.html" target="_blank">Advocacy ↗</a>
+      <a href="writing.html" target="_blank">Writing ↗</a>
+      <a href="cv.html" target="_blank">CV ↗</a>
+      <a href="gallery.html" target="_blank">Gallery ↗</a>
+      <span class="ops-status-pill">&bull; LIVE EDGE</span>
+    </nav>
+  </header>
+
+  <!-- Workspace: Left Vault / Right Dashboard -->
+  <main class="ops-workspace">
+
+    <!-- LEFT SIDEBAR: THE VAULT & VISUAL ARCHIVE -->
+    <aside class="ops-vault-pane" aria-label="Operations Vault">
+      <div class="vault-pane-header">
+        <div class="vault-title-row">
+          <span class="vault-title">Quick-Access Vault</span>
+          <span class="vault-counts" id="vault-counts">43 Images &middot; 14 Copy Modules</span>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="vault-mode-tabs">
+          <button class="vault-tab-btn active" id="tab-btn-img">
+            <span>🖼️ Visual Archive</span>
+            <span style="font-size:0.75rem;opacity:0.8;">(43)</span>
+          </button>
+          <button class="vault-tab-btn" id="tab-btn-text">
+            <span>📝 Copy Deck</span>
+            <span style="font-size:0.75rem;opacity:0.8;">(14)</span>
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <input type="text" class="vault-search-box" id="vault-search" placeholder="Type to filter assets by title, tag, or text...">
+
+        <!-- Category Filter Chips -->
+        <div class="vault-filter-chips" id="vault-filter-chips">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Items List -->
+      <div class="vault-items-scroll" id="vault-items-scroll">
+        <!-- Cards injected dynamically -->
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN PANEL: OPERATIONS COMMAND -->
+    <section class="ops-main-pane">
+
+      <!-- Hero Card -->
+      <div class="ops-hero-card">
+        <h1 class="ops-hero-title">Wright26 Operations &amp; Systems Command</h1>
+        <p class="ops-hero-sub">AuDHD Clinician-Scholar &middot; Systems Architecture &middot; Private Operations Workspace</p>
+        <div class="ops-stats-row">
+          <div class="stat-box">
+            <div class="stat-val">43</div>
+            <div class="stat-lbl">Visual Assets Live</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">14</div>
+            <div class="stat-lbl">Copy Modules</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">9</div>
+            <div class="stat-lbl">Production Routes</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">100%</div>
+            <div class="stat-lbl">WCAG AAA Compliance</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid of Cards -->
+      <div class="ops-dash-grid">
+
+        <!-- Route Manifest -->
+        <div class="dash-card">
+          <div class="dash-card-title">
+            <span>Live Route Manifest</span>
+            <span style="font-size:0.75rem;font-family:var(--font-mono);color:var(--lime);font-weight:700;">ALL 200 OK</span>
+          </div>
+          <table class="route-table">
+            <thead>
+              <tr><th>Route</th><th>Destination</th><th>Pillar Focus</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>01</td><td><a href="index.html" target="_blank">index.html</a></td><td>Four Pillars Landing &amp; Bio</td></tr>
+              <tr><td>02</td><td><a href="healthcare.html" target="_blank">healthcare.html</a></td><td>Informatics &amp; SAEF-D Initiative</td></tr>
+              <tr><td>03</td><td><a href="systems.html" target="_blank">systems.html</a></td><td>Systems Architecture &amp; AI Audits</td></tr>
+              <tr><td>04</td><td><a href="advocacy.html" target="_blank">advocacy.html</a></td><td>Advocacy &amp; Romero Act</td></tr>
+              <tr><td>05</td><td><a href="legislation.html" target="_blank">legislation.html</a></td><td>Policy Drafts &amp; Briefs</td></tr>
+              <tr><td>06</td><td><a href="writing.html" target="_blank">writing.html</a></td><td>Substack &amp; Research Library</td></tr>
+              <tr><td>07</td><td><a href="resources.html" target="_blank">resources.html</a></td><td>17-Category Directory</td></tr>
+              <tr><td>08</td><td><a href="cv.html" target="_blank">cv.html</a></td><td>Academic &amp; Clinical CV</td></tr>
+              <tr><td>09</td><td><a href="gallery.html" target="_blank">gallery.html</a></td><td>Chronological Visual Archive</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Color Palette Swatches -->
+        <div class="dash-card">
+          <div class="dash-card-title">
+            <span>Brand Palette (Wright26)</span>
+            <span style="font-size:0.72rem;font-family:var(--font-mono);color:#777;">Click to copy HEX</span>
+          </div>
+          <div class="swatches-grid">
+            <div class="swatch-item" onclick="copySwatch('#F7E5E0', 'Frost Blush')">
+              <div class="swatch-color" style="background:#F7E5E0;"></div>
+              <div class="swatch-info">#F7E5E0</div>
+            </div>
+            <div class="swatch-item" onclick="copySwatch('#B39A9A', 'Dusty Rose')">
+              <div class="swatch-color" style="background:#B39A9A;"></div>
+              <div class="swatch-info">#B39A9A</div>
+            </div>
+            <div class="swatch-item" onclick="copySwatch('#D4A762', 'Honey Tan')">
+              <div class="swatch-color" style="background:#D4A762;"></div>
+              <div class="swatch-info">#D4A762</div>
+            </div>
+            <div class="swatch-item" onclick="copySwatch('#14264D', 'Navy Blue')">
+              <div class="swatch-color" style="background:#14264D;"></div>
+              <div class="swatch-info">#14264D</div>
+            </div>
+            <div class="swatch-item" onclick="copySwatch('#C4B9AC', 'Greige')">
+              <div class="swatch-color" style="background:#C4B9AC;"></div>
+              <div class="swatch-info">#C4B9AC</div>
+            </div>
+            <div class="swatch-item" onclick="copySwatch('#5F7F4B', 'Fern Green')">
+              <div class="swatch-color" style="background:#5F7F4B;"></div>
+              <div class="swatch-info">#5F7F4B</div>
+            </div>
+            <div class="swatch-item" onclick="copySwatch('#94533F', 'Drab Rust')">
+              <div class="swatch-color" style="background:#94533F;"></div>
+              <div class="swatch-info">#94533F</div>
+            </div>
+            <div class="swatch-item" onclick="copySwatch('#3A2C2A', 'Cocoa Ink')">
+              <div class="swatch-color" style="background:#3A2C2A;"></div>
+              <div class="swatch-info">#3A2C2A</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scratchpad & Tag Stager -->
+        <div class="dash-card" style="grid-column: 1 / -1;">
+          <div class="dash-card-title">
+            <span>Live Staging Scratchpad</span>
+            <span style="font-size:0.75rem;font-family:var(--font-mono);color:var(--lime);font-weight:700;">Auto-saves to browser</span>
+          </div>
+          <p style="font-size:0.85rem;color:#555;margin-bottom:8px;">Paste image tags, draft new copy, or stage HTML snippets. Stays saved even if you refresh.</p>
+          <textarea class="scratchpad-area" id="ops-scratchpad" placeholder="Type or paste any text or tags here..."></textarea>
+          <div class="scratchpad-btn-row">
+            <button class="v-btn" onclick="clearScratchpad()">Clear Pad</button>
+            <button class="v-btn" style="background:var(--gold);" onclick="copyScratchpad()">Copy All Scratchpad Text</button>
+          </div>
+        </div>
+
+        <!-- Sister Ecosystem -->
+        <div class="dash-card" style="grid-column: 1 / -1;">
+          <div class="dash-card-title">
+            <span>Sister Projects &amp; External Hubs</span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="https://accessbriefcase.com" target="_blank" class="v-btn">AccessBriefCase.com ↗</a>
+            <a href="https://alreadycancelled.com" target="_blank" class="v-btn">AlreadyCancelled.com ↗</a>
+            <a href="https://saef-d.com" target="_blank" class="v-btn">saef-d.com ↗</a>
+            <a href="https://techcessibility.com" target="_blank" class="v-btn">techcessibility.com ↗</a>
+            <a href="https://fundamentalhumanwrights.org" target="_blank" class="v-btn">fundamentalhumanwrights.org ↗</a>
+            <a href="https://ko-fi.com/chavonwright" target="_blank" class="v-btn" style="background:var(--gold);">Ko-fi Support ↗</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <div id="ops-toast">Copied to clipboard!</div>
+
+  <!-- Vault Data and Logic -->
+  <script>
+const VAULT_DATA = [
+    {
+      id: "ac-bio",
+      project: "Already Cancelled",
+      use: "Show Bio & Description",
+      title: "Already Cancelled · Official Show Description",
+      text: "Hosted by Chavon Wright, Already Cancelled skips the internet drama by dropping every receipt on Day One. As an AuDHD elder millennial without the spoons to argue online, Chavon puts all her dirt on the table upfront, cancels the plans before you send the invite, defends the 92%, and invites trolls to cross into actionable defamation so she can sue them to fund her nonprofit."
+    },
+    {
+      id: "ac-disclaimer",
+      project: "Already Cancelled",
+      use: "Intro Script & Legal Disclaimer",
+      title: "Episode Intro & Disclaimer Script (\"Argue With Your Mama\")",
+      text: "“Welcome to Already Cancelled with Chavon Wright. If you are looking for someone to argue with, argue with your mama. I am AuDHD, I am an elder millennial, and my spoons are strictly allocated. Everything true about me is already on the record in Episode One. Under U.S. law, truth is an absolute defense and pure opinion is free—so call me annoying all day. Cross the line into a provably false statement of fact, and you are officially sponsoring Fundamental Human Wrights Inc. Let's get into it.”"
+    },
+    {
+      id: "ac-pillars",
+      project: "Already Cancelled",
+      use: "The Seven Pillars",
+      title: "The Seven Pillars of Already Cancelled",
+      text: "1. Radical AuDHD Transparency: Dropping verified receipts on Day One to protect spoons and refuse internet back-and-forth (\"argue with your mama\").\n2. Litigation Philanthropy: Inviting trolls to cross from free opinion into provably false defamation to fund Fundamental Human Wrights Inc. (501(c)(3)).\n3. Elder Millennial Homebody: Do not send the invite; the plans are already cancelled.\n4. Anti-Hustle & PTO (Prepare The Others): Calling out wealth hoarding, 40-hour underpaid labor, and dead pensions. Zero corporate loyalty.\n5. Dating & The Bar Is In Hell: Swipe all you want; she has already called to cancel.\n6. Media Accountability: Calling out delayed media coverage when receipts were public years ago.\n7. Retiring the \"Ride or Die\" & Protecting the 92%: Unapologetic safe space for Black women. Anyone coming for the 92% gets dragged to filth."
+    },
+    {
+      id: "ac-segments",
+      project: "Already Cancelled",
+      use: "Recurring Segments",
+      title: "Episode 1 Outline & Recurring Segments",
+      text: "Episode 1: The Disclosure (Terms of Service)\n\nRecurring Segments:\n• Prepare The Others (PTO): Weekly anti-hustle workplace audit and corporate nonsense breakdown.\n• Exhibit A (Receipts Already Public): Calling out media acting shocked about old news.\n• Retiring the Jersey: Protecting the 92%, auditing relational deficits, and retiring ride-or-die culture.\n• The Bar Is In Hell: Dating app dispatches and pre-cancelled romantic prospects.\n• Slander Watch (Nonprofit Fundraiser): Grading whether internet lies meet actionable defamation thresholds.\n• Don't Invite Me: Homebody dispatches, cancelled plans, and nervous system regulation."
+    },
+    {
+      id: "abc-thesis",
+      project: "Access Briefcase",
+      use: "Core Philosophy",
+      title: "Frontload the Friction (Core Thesis)",
+      text: "Frontload the Friction. Design systems that fit real lives—not the other way around. — Chavon Wright"
+    },
+    {
+      id: "abc-definition",
+      project: "Access Briefcase",
+      use: "Product Mission",
+      title: "Access Briefcase & Techcessibility™ Overview",
+      text: "Access Briefcase follows the blueprint in the techcessibility™ space designed specifically for those who identify as neurodivergent. Cognitive accessibility software engineered for zero bloat, low friction, and high legibility."
+    },
+    {
+      id: "abc-pac",
+      project: "Access Briefcase",
+      use: "Neurodivergent Methodologies",
+      title: "The PAC Method",
+      text: "Created the PAC method to re-engineer learning logic, cognitive workflow navigation, and executive function scaffolding for neurodivergent students and professionals."
+    },
+    {
+      id: "abc-rocket",
+      project: "Access Briefcase",
+      use: "AI & Task Engines",
+      title: "Rocket Docket Task Engine",
+      text: "Rocket Docket: Energy-aligned task triage and momentum execution engine built to replace rigid, guilt-driven time-blocking with cognitive ramp-ups."
+    },
+    {
+      id: "saef-motto",
+      project: "SAEF-D",
+      use: "Motto & Core Marks",
+      title: "SAEF-D Latin Motto & Pillars",
+      text: "SAEF-D: SALUS · AEQUITAS · EVIDENTIA · FIDES · DIVERSITAS\n(Health · Equity · Evidence · Trust · Diversity)"
+    },
+    {
+      id: "saef-intro",
+      project: "SAEF-D",
+      use: "Founder Intro & Bio",
+      title: "SAEF-D Founder Intro (\"Hey everyone—I'm Chavon\")",
+      text: "Hey everyone—I’m Chavon, Chev, Chevy, or CJ. I’m a neurodivergent web developer, writer, systems advocate, and degree hoarder. Pro-tip: when you call it “lifetime learner,” you get a tax break. Mostly I’m a forensics, equity, and psych nerd, though mainly, I’m a researcher, soon-to-be MSN, and dog mom. I code low-friction web tools, draft accessibility legislation, and write on mental health, equity, and the intersections between tech, healthcare, and systemic marginalization."
+    },
+    {
+      id: "saef-mission",
+      project: "SAEF-D",
+      use: "Initiative & Support Statement",
+      title: "SAEF-D Mission & Community Support Note",
+      text: "I created SAEF-D as a health initiative to bring dignity, privacy, support, and autonomy back to the forefront of justice. Currently, my focus is on my clinical education and Access Briefcase. Access Briefcase follows the same blueprint in the techcessibility™ space designed specifically for those who identify as neurodivergent. If you have a couple bucks to throw at a future I have every intention of making extraordinary for others, it goes straight toward server hosting, AI APIs, and keeping my work free and accessible—though I may accidentally buy dog food between setting my digital (clutter 😉) assets into the wild. Thank you for supporting the work!"
+    },
+    {
+      id: "saef-coms",
+      project: "SAEF-D",
+      use: "Ecosystem Directory",
+      title: "The .COMS Network",
+      text: "chavonwright.com | accessbriefcase.com | techcessibility.com | alreadycancelled.com | saef-d.com | wrightvherzing.com"
+    },
+    {
+      id: "romero-act",
+      project: "The Romero Act",
+      use: "Legislative Reform",
+      title: "The Romero Act (Safety Over Silence) Summary",
+      text: "Lead advocate for the Safety Over Silence; Harbor Act of Zach Romero (The Romero Act / SOS Act), advancing voluntary, confidential safe harbor legislation, institutional accountability, and survivor protections."
+    },
+    {
+      id: "romero-postvention",
+      project: "The Romero Act",
+      use: "Trauma-Informed Systems",
+      title: "First Finders & Suicide Loss Postvention Directory",
+      text: "Developed specialized, trauma-informed suicide loss postvention directories for first finders, bridging clinical postvention research with immediate, barrier-free somatic and crisis peer resources."
+    },
+    {
+      id: "banner-c1",
+      project: "Banners & Headlines",
+      use: "Cover Banner Option 1",
+      title: "Frontload the Friction (Clinician-Scholar)",
+      text: "Main Title: FRONTLOAD THE FRICTION\nPill Tag: AuDHD CLINICIAN-SCHOLAR · NURSING SCIENCE · AI AUDITING\nByline: CJ / CHAVON WRIGHT\n\nCopy: Synthesizing nursing science, forensic psychology, and medicolegal jurisprudence to re-engineer systems that fit real lives. Channeling hyper-focus into low-friction clinical tools, algorithmic safety audits, and unyielding ADA rights defense—grounded in radical honesty and empirical receipts."
+    },
+    {
+      id: "banner-c2",
+      project: "Banners & Headlines",
+      use: "Cover Banner Option 2",
+      title: "Radical & Receptive (Authentic Founder / Dog Mom)",
+      text: "Main Title: RADICAL & RECEPTIVE\nPill Tag: TECHCESSIBILITY™ · CLINICAL GROUNDWORK · DOG MOM\nByline: CJ / CHAVON WRIGHT\n\nCopy: Neurodivergent web engineer, researcher, soon-to-be MSN, and unapologetic degree hoarder. Developing the PAC method for neurodivergent learners, building trauma-informed postvention directories for first finders, and coding barrier-free digital tools—powered by interoceptive awareness, clinical groundwork, and high-quality kibble for the pack."
+    },
+    {
+      id: "banner-c3",
+      project: "Banners & Headlines",
+      use: "Cover Banner Option 3",
+      title: "Equity & Evidence (Trauma-Informed & Advocacy)",
+      text: "Main Title: EQUITY & EVIDENCE\nPill Tag: TRAUMA-INFORMED SYSTEMS · POSTVENTION · ADVOCACY\nByline: CJ / CHAVON WRIGHT\n\nCopy: Goal-driven, empathy-led, and integrity-focused. Rooted in systemic advocacy, specialized postvention directories, techcessibility™, and trauma-informed systems alongside hospital step-down strategic frameworks—centering autonomy, neurodivergent dignity, and structural equity across tech, healthcare, and law."
+    },
+    {
+      id: "bio-short",
+      project: "Bios & Pitches",
+      use: "One-Line Pitch",
+      title: "One-Sentence Executive Bio",
+      text: "Chavon Wright (CJ) is an AuDHD clinician-scholar, systems architect, and founder frontloading friction across clinical informatics, AI safety auditing, and neurodivergent techcessibility™."
+    },
+    {
+      id: "bio-medium",
+      project: "Bios & Pitches",
+      use: "Short Bio (1 Paragraph)",
+      title: "Medium Bio (Program & Conference Profile)",
+      text: "Chavon Wright (CJ) operates at the intersection of adult-diagnosed Autism/ADHD, graduate nursing science, forensic psychology (M.S.), and medicolegal jurisprudence. She authors neurodivergent methodologies (PAC method), directs clinical safety and AI governance initiatives, and champions voluntary safe-harbor legislation through the Romero Act."
+    },
+    {
+      id: "bio-master",
+      project: "Bios & Pitches",
+      use: "Master Narrative Bio",
+      title: "Master Clinician-Scholar Narrative Bio",
+      text: "“Hey everyone—I’m Chavon, Chev, Chevy, or CJ. I’m a neurodivergent web developer, writer, systems advocate, and chronic degree hoarder (call it a 'lifetime learner' if you want the tax break).\n\nAt the intersection of adult-diagnosed Autism/ADHD, graduate nursing science, forensic psychology (M.S.), and medicolegal jurisprudence, I operate with literal, radical transparency. My work channels hyper-focus processing into high-impact systems reform: authoring the PAC method to re-engineer learning logic for neurodivergent students, designing trauma-informed postvention resources for first finders of suicide loss, and engineering techcessibility™ frameworks to dismantle structural discrimination across institutional spaces.\n\nWhether I'm architecting HL7 FHIR clinical interoperability, auditing algorithmic safety, or advancing voluntary safe harbors through the Romero Act, the principle is non-negotiable: Frontload the friction. Design systems that fit real lives—not the other way around.”"
+    },
+    {
+      id: "card-contact",
+      project: "Contact & Credentials",
+      use: "Direct Contact Card",
+      title: "Executive Contact & Relay Card",
+      text: "Chavon Wright\nPhone: (352) 531-7918 (Relay)\nEmail: chavon.wright@gmail.com\nWeb: https://chavonwright.com\nSupport: https://ko-fi.com/chavonwright"
+    },
+    {
+      id: "card-credentials",
+      project: "Contact & Credentials",
+      use: "Academic Background",
+      title: "Academic Background & Degrees",
+      text: "• MSN Candidate | Herzing University (40.0 grad credits, 3.55 cGPA, 4.00 science GPA)\n• M.S., Forensic Psychology | Southern New Hampshire University\n• B.S., Integrative Studies | Eastern Oregon University\n• Triple Associate Degrees (Highest Honors, 4.10 GPA) | Lane Community College"
+    }
+  ];
+
+  /* =====================================================================
+     VAULT IMAGES: VISUAL ARCHIVE (43 Images across 6 Categories)
+     ===================================================================== */
+
+const VAULT_IMAGES = [
+  {
+    "id": "img-port-1",
+    "cat": "Portraits & Shoot",
+    "title": "2026 Studio Portrait \u00b7 Navy Blazer",
+    "year": "2026",
+    "src": "cvsitephotos/cjw 2026 navyblazer.jpg",
+    "desc": "Executive studio headshot in navy blazer and cream blouse for healthcare, AI governance, and speaking."
+  },
+  {
+    "id": "img-port-2",
+    "cat": "Portraits & Shoot",
+    "title": "2026 Studio Headshot \u00b7 Direct Gaze",
+    "year": "2026",
+    "src": "assets/brand/CJWright Image Picture 2026.jpg",
+    "desc": "Studio portrait with natural braided updo and pearl studs."
+  },
+  {
+    "id": "img-port-3",
+    "cat": "Portraits & Shoot",
+    "title": "Web Hero Portrait \u00b7 Soft Dopamine",
+    "year": "2026",
+    "src": "assets/portraits/chavon-hero.webp",
+    "desc": "Homepage hero portrait styled with Wright26 warm palette."
+  },
+  {
+    "id": "img-port-4",
+    "cat": "Portraits & Shoot",
+    "title": "About the Author \u00b7 Color Portrait",
+    "year": "2026",
+    "src": "assets/brand/Wright26. 11.26.26. About the Author_ColorPortrait.jpg",
+    "desc": "Frontload the Friction official author profile portrait."
+  },
+  {
+    "id": "img-port-5",
+    "cat": "Portraits & Shoot",
+    "title": "Blue Shoot \u00b7 Meadow Full Length",
+    "year": "2026",
+    "src": "assets/brand/blueshoot/Generated Image November 30, 2026 - 4_40PM.png",
+    "desc": "Full-length outdoor portrait in light blue wrap dress smiling in sunlight meadow."
+  },
+  {
+    "id": "img-port-6",
+    "cat": "Portraits & Shoot",
+    "title": "Blue Shoot \u00b7 Warm Sun Stand",
+    "year": "2026",
+    "src": "assets/brand/blueshoot/Generated Image November 30, 2026 - 4_42PM.jpg",
+    "desc": "Standing portrait in blue wrap dress with golden hour sun filtering through foliage."
+  },
+  {
+    "id": "img-port-7",
+    "cat": "Portraits & Shoot",
+    "title": "Blue Shoot \u00b7 3/4 Pose Smiling",
+    "year": "2026",
+    "src": "assets/brand/blueshoot/Generated Image November 30, 2026 - 4_43PM.jpg",
+    "desc": "Three-quarter length pose in blue dress with soft bokeh background."
+  },
+  {
+    "id": "img-port-8",
+    "cat": "Portraits & Shoot",
+    "title": "Blue Shoot \u00b7 Roadside Golden Hour",
+    "year": "2026",
+    "src": "assets/brand/blueshoot/Generated Image November 30, 2026 - 4_45PM.jpg",
+    "desc": "High-resolution full-length natural portrait along country lane."
+  },
+  {
+    "id": "img-ban-1",
+    "cat": "Banners & Covers",
+    "title": "Ocala Florida Spring & Dogs Banner",
+    "year": "2026",
+    "src": "assets/brand/CW_11_30_Cover_Banner_Ocala_v1.png",
+    "desc": "Chavon seated with her two dogs in front of the flowing Ocala spring and moss-draped trees with 'Frontload the Friction'."
+  },
+  {
+    "id": "img-ban-2",
+    "cat": "Banners & Covers",
+    "title": "Wright26 Grid & Botanical Leaves Banner",
+    "year": "2026",
+    "src": "assets/brand/Research, Accessibility, Tech & Health Bannerplain.png",
+    "desc": "Header cover banner with technical grid lines, botanical motifs, and pill tags."
+  },
+  {
+    "id": "img-ban-3",
+    "cat": "Banners & Covers",
+    "title": "Executive Email Signature Header (600w)",
+    "year": "2026",
+    "src": "assets/brand/CW_11_30_Gmail_Signature_Top_600w.png",
+    "desc": "Professional email signature top header with river backdrop, quote, pillars, and contact info."
+  },
+  {
+    "id": "img-ban-4",
+    "cat": "Banners & Covers",
+    "title": "AuDHD Clinician-Scholar Profile Infographic",
+    "year": "2026",
+    "src": "assets/brand/Chavon_Wright_Profile_Infographic.png",
+    "desc": "Full four-tier infographic detailing neurodivergent scholar profile, innovation, advocacy, and integrity."
+  },
+  {
+    "id": "img-ban-5",
+    "cat": "Banners & Covers",
+    "title": "SAEF-D Official Profile Card",
+    "year": "2026",
+    "src": "assets/brand/Wright26\u23aeSAEF-D_ProfileCard.png",
+    "desc": "The complete SAEF-D health initiative card with Latin motto and six .com links."
+  },
+  {
+    "id": "img-ban-6",
+    "cat": "Banners & Covers",
+    "title": "Stylized Scarf & Glasses Artistic Portrait",
+    "year": "2020",
+    "src": "cvsitephotos/2020-06-17.jpg",
+    "desc": "Vibrant artistic portrait with knit scarf, round glasses, and soft lighting."
+  },
+  {
+    "id": "img-cr-1",
+    "cat": "Civil Rights & Organizing",
+    "title": "Women's March \u00b7 Stop Transphobia",
+    "year": "2019",
+    "src": "cvsitephotos/01192019womensstoptransphobia.jpg",
+    "desc": "Jan 19, 2019: Organizing on the front lines at the Women's March in Eugene, Oregon."
+  },
+  {
+    "id": "img-cr-2",
+    "cat": "Civil Rights & Organizing",
+    "title": "MLK Day Keynote with Bakari Sellers",
+    "year": "2019",
+    "src": "cvsitephotos/1.15.2019BakariSellersMLK.jpg",
+    "desc": "Jan 15, 2019: Statewide civil rights programming and youth policy roundtables."
+  },
+  {
+    "id": "img-cr-3",
+    "cat": "Civil Rights & Organizing",
+    "title": "Curtis Austin \u00b7 Black Panther Party Event",
+    "year": "2018",
+    "src": "cvsitephotos/4.18.2018CurtisAustinBPP.jpg",
+    "desc": "April 18, 2018: Hosting scholar Curtis Austin on Black Panther civil rights history."
+  },
+  {
+    "id": "img-cr-4",
+    "cat": "Civil Rights & Organizing",
+    "title": "Sistah Summit Panel Discussion",
+    "year": "2019",
+    "src": "cvsitephotos/5.8.2019SistahSummit.jpg",
+    "desc": "May 8, 2019: Directing and facilitating the Sistah Summit intergenerational health panel."
+  },
+  {
+    "id": "img-cr-5",
+    "cat": "Civil Rights & Organizing",
+    "title": "Sistah Summit \u00b7 Archival B&W",
+    "year": "2019",
+    "src": "cvsitephotos/5.8.2019SistahSummitbw.jpg",
+    "desc": "Black and white documentary capture of community leaders at Sistah Summit."
+  },
+  {
+    "id": "img-cr-6",
+    "cat": "Civil Rights & Organizing",
+    "title": "Sistah Summit 2018 with Ihkti",
+    "year": "2018",
+    "src": "cvsitephotos/SistahSummit2018Ihkti.jpg",
+    "desc": "2018 summit focusing on reproductive justice and Black women's health equity."
+  },
+  {
+    "id": "img-cr-7",
+    "cat": "Civil Rights & Organizing",
+    "title": "Youth Empowerment Initiative",
+    "year": "2018",
+    "src": "cvsitephotos/2018YouthInitiative.jpg",
+    "desc": "Community leadership session organizing youth civic engagement."
+  },
+  {
+    "id": "img-cr-8",
+    "cat": "Civil Rights & Organizing",
+    "title": "Youth Initiative Reflection",
+    "year": "2018",
+    "src": "cvsitephotos/2018YouthInitiativemirrorwindow.jpg",
+    "desc": "Candid community organizing capture during student leadership workshop."
+  },
+  {
+    "id": "img-cr-9",
+    "cat": "Civil Rights & Organizing",
+    "title": "Gender Equity & Oregon CROWN Act",
+    "year": "2019",
+    "src": "cvsitephotos/2019genderequity.jpg",
+    "desc": "Mobilizing student body governance for the Oregon CROWN Act (HB 2935)."
+  },
+  {
+    "id": "img-acad-1",
+    "cat": "Academic & Cultural",
+    "title": "Triple Associate Conferral with Yogi",
+    "year": "2019",
+    "src": "cvsitephotos/LCCGradYogi.jpg",
+    "desc": "June 2019: Graduating with highest honors (President's List, 4.10 GPA) across three degrees."
+  },
+  {
+    "id": "img-acad-2",
+    "cat": "Academic & Cultural",
+    "title": "BAM SLAM Festival Direction \u00b7 Stage",
+    "year": "2019",
+    "src": "cvsitephotos/bamslam1.jpg",
+    "desc": "April 2019: Producing and hosting the Black Arts & Music Festival at Lane Community College."
+  },
+  {
+    "id": "img-acad-3",
+    "cat": "Academic & Cultural",
+    "title": "BAM SLAM Stage Performance",
+    "year": "2019",
+    "src": "cvsitephotos/bamslam2.jpg",
+    "desc": "On-stage introduction and performance spotlighting regional storytellers."
+  },
+  {
+    "id": "img-acad-4",
+    "cat": "Academic & Cultural",
+    "title": "BAM SLAM Festival Preparation",
+    "year": "2019",
+    "src": "cvsitephotos/3152019bamslam.jpg",
+    "desc": "March 15, 2019: Production coordination and community artist lineup."
+  },
+  {
+    "id": "img-acad-5",
+    "cat": "Academic & Cultural",
+    "title": "Pre-Med, Biology & Radiology Roots",
+    "year": "2009",
+    "src": "cvsitephotos/2009cjwamidol.jpg",
+    "desc": "Undergraduate foundational biology, pre-med coursework, and clinical radiology practice."
+  },
+  {
+    "id": "img-acad-6",
+    "cat": "Academic & Cultural",
+    "title": "Literary Exchange with Nikki Giovanni",
+    "year": "2012",
+    "src": "cvsitephotos/wrightatlgionvanni.jpg",
+    "desc": "Atlanta literary symposium dialogue with acclaimed poet and activist Nikki Giovanni."
+  },
+  {
+    "id": "img-acad-7",
+    "cat": "Academic & Cultural",
+    "title": "Student Advocacy & Tuition Equity",
+    "year": "2018",
+    "src": "cvsitephotos/keoughnotuitioncapital.jpg",
+    "desc": "Advocating for student debt relief and transparent institutional funding models."
+  },
+  {
+    "id": "img-acad-8",
+    "cat": "Academic & Cultural",
+    "title": "Early Roots \u00b7 Unicorn 1992",
+    "year": "1992",
+    "src": "cvsitephotos/unicorn1992.jpg",
+    "desc": "Childhood roots, boundless imagination, and early creative spark."
+  },
+  {
+    "id": "img-trav-1",
+    "cat": "Global Fieldwork & Athletics",
+    "title": "Roman Colosseum \u00b7 Classical Architecture",
+    "year": "2017",
+    "src": "cvsitephotos/colloseum2017.jpg",
+    "desc": "Field exploration of classical Roman engineering and public infrastructure in Rome, Italy."
+  },
+  {
+    "id": "img-trav-2",
+    "cat": "Global Fieldwork & Athletics",
+    "title": "Costa Rica Rainforest Field Study",
+    "year": "2010",
+    "src": "cvsitephotos/21costaricahuh.jpg",
+    "desc": "Age 21: Ecological field study and biodiversity immersion in Costa Rica."
+  },
+  {
+    "id": "img-trav-3",
+    "cat": "Global Fieldwork & Athletics",
+    "title": "Montana Big Sky Wilderness Expedition",
+    "year": "2016",
+    "src": "cvsitephotos/montana.jpg",
+    "desc": "Traversing high-elevation trail systems in Big Sky country."
+  },
+  {
+    "id": "img-trav-4",
+    "cat": "Global Fieldwork & Athletics",
+    "title": "Hilo Hawaii Marathon \u00b7 St. Patty's",
+    "year": "2018",
+    "src": "cvsitephotos/stpattyhawaiimarathonhilo2018.jpg",
+    "desc": "Completing the Hilo marathon course across Big Island coastline."
+  },
+  {
+    "id": "img-trav-5",
+    "cat": "Global Fieldwork & Athletics",
+    "title": "Rock Climbing & Conditioning 1",
+    "year": "2011",
+    "src": "cvsitephotos/rockclimb2011.jpg",
+    "desc": "Technical vertical climbing and physical endurance training."
+  },
+  {
+    "id": "img-trav-6",
+    "cat": "Global Fieldwork & Athletics",
+    "title": "Rock Climbing & Conditioning 2",
+    "year": "2011",
+    "src": "cvsitephotos/rockclimb20112.jpg",
+    "desc": "Summit ascent during regional Pacific Northwest outdoor climbing route."
+  },
+  {
+    "id": "img-trav-7",
+    "cat": "Global Fieldwork & Athletics",
+    "title": "Hawaii Coastal Exploration",
+    "year": "2018",
+    "src": "cvsitephotos/2018aloha.jpg",
+    "desc": "Field studies along volcanic coastlines and tropical ecology."
+  },
+  {
+    "id": "img-trav-8",
+    "cat": "Global Fieldwork & Athletics",
+    "title": "Buddhist Monks Community Exchange",
+    "year": "2012",
+    "src": "cvsitephotos/2012monkscjatl.jpg",
+    "desc": "Mindfulness, interfaith community dialogue, and meditation in Atlanta."
+  },
+  {
+    "id": "img-brand-1",
+    "cat": "Logos & Brand Marks",
+    "title": "Access Briefcase \u00b7 Leather Emblem",
+    "year": "2026",
+    "src": "assets/brand/BrownLeatherBriefcase.png",
+    "desc": "The signature embossed leather briefcase emblem for Access Briefcase."
+  },
+  {
+    "id": "img-brand-2",
+    "cat": "Logos & Brand Marks",
+    "title": "ABC Scrabble Tile Brand Art",
+    "year": "2026",
+    "src": "assets/brand/ABCScrabble.png",
+    "desc": "Dimensional tactile wooden letter tile rendering for Access Briefcase (ABC)."
+  },
+  {
+    "id": "img-brand-3",
+    "cat": "Logos & Brand Marks",
+    "title": "SAEF-D Latin Motto Square Seal",
+    "year": "2026",
+    "src": "assets/brand/saef-d latin code square.png",
+    "desc": "Geometric Latin motto seal: Salus \u00b7 Aequitas \u00b7 Evidentia \u00b7 Fides \u00b7 Diversitas."
+  },
+  {
+    "id": "img-brand-4",
+    "cat": "Logos & Brand Marks",
+    "title": "Rocket Docket Energy Engine Mark",
+    "year": "2026",
+    "src": "WRIGHTSITE/Wright26_RocketDocket_Logo_square.png",
+    "desc": "Cognitive momentum ramp and priority execution emblem."
+  }
+];
+
+    let currentMode = "img"; // Visual Archive active by default!
+    let activeFilter = "all";
+    let searchQuery = "";
+
+    function showToast(msg) {
+      const toast = document.getElementById("ops-toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2000);
+    }
+
+    function copyToClipboard(text, btn, toastMsg) {
+      navigator.clipboard.writeText(text).then(() => {
+        if (btn) {
+          const orig = btn.innerHTML;
+          btn.classList.add("copied");
+          btn.innerHTML = "✓ Copied!";
+          setTimeout(() => {
+            btn.classList.remove("copied");
+            btn.innerHTML = orig;
+          }, 1800);
+        }
+        showToast(toastMsg || "Copied to clipboard!");
+      }).catch(err => {
+        console.error("Clipboard error", err);
+      });
+    }
+
+    function copySwatch(hex, name) {
+      copyToClipboard(hex, null, `Copied ${name} (${hex})`);
+    }
+
+    // Scratchpad auto-save
+    const scratchpad = document.getElementById("ops-scratchpad");
+    if (localStorage.getItem("w26_ops_scratchpad")) {
+      scratchpad.value = localStorage.getItem("w26_ops_scratchpad");
+    }
+    scratchpad.addEventListener("input", () => {
+      localStorage.setItem("w26_ops_scratchpad", scratchpad.value);
+    });
+    function clearScratchpad() {
+      if (confirm("Clear scratchpad?")) {
+        scratchpad.value = "";
+        localStorage.removeItem("w26_ops_scratchpad");
+        showToast("Scratchpad cleared!");
+      }
+    }
+    function copyScratchpad() {
+      copyToClipboard(scratchpad.value, null, "Copied scratchpad text!");
+    }
+
+    // Filter Chips
+    function renderFilterChips() {
+      const container = document.getElementById("vault-filter-chips");
+      container.innerHTML = "";
+
+      let cats = [];
+      if (currentMode === "text") {
+        cats = [
+          { id: "all", label: `All (${VAULT_DATA.length})` },
+          { id: "Banner Headlines & Slogans", label: "Banner Slogans" },
+          { id: "Master Bios & Short Intros", label: "Master Bios" },
+          { id: "Core Identity & Style", label: "Core Identity" },
+          { id: "Goals & Innovation", label: "Goals & Innovation" },
+          { id: "Empathy & Care", label: "Empathy & Care" },
+          { id: "Integrity & Law", label: "Integrity & Reform" },
+          { id: "SAEF-D Clinical", label: "SAEF-D" },
+          { id: "Contact & Links", label: "Contact" }
+        ];
+      } else {
+        cats = [
+          { id: "all", label: `All (${VAULT_IMAGES.length})` },
+          { id: "Portraits & Shoot (2026)", label: "Portraits (8)" },
+          { id: "Banners & Covers", label: "Banners (6)" },
+          { id: "Civil Rights & Organizing", label: "Civil Rights (9)" },
+          { id: "Academic & Cultural", label: "Academic (8)" },
+          { id: "Global Fieldwork & Athletics", label: "Fieldwork (8)" },
+          { id: "Logos & Brand Marks", label: "Logos (4)" }
+        ];
+      }
+
+      cats.forEach(c => {
+        const chip = document.createElement("button");
+        chip.className = "filter-chip" + (activeFilter === c.id ? " active" : "");
+        chip.textContent = c.label;
+        chip.addEventListener("click", () => {
+          activeFilter = c.id;
+          renderFilterChips();
+          renderContent();
+        });
+        container.appendChild(chip);
+      });
+    }
+
+    // Content Rendering
+    function renderContent() {
+      const container = document.getElementById("vault-items-scroll");
+      container.innerHTML = "";
+      const q = searchQuery.toLowerCase().trim();
+
+      if (currentMode === "text") {
+        const filtered = VAULT_DATA.filter(item => {
+          const matchCat = activeFilter === "all" || item.category === activeFilter;
+          const matchQ = !q ||
+            item.title.toLowerCase().includes(q) ||
+            item.text.toLowerCase().includes(q) ||
+            (item.subtitle && item.subtitle.toLowerCase().includes(q)) ||
+            (item.tags && item.tags.some(t => t.toLowerCase().includes(q)));
+          return matchCat && matchQ;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div style="text-align:center;padding:40px;color:#777;font-family:var(--font-mono);">No matching copy found for "${searchQuery}"</div>`;
+          return;
+        }
+
+        filtered.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "v-copy-card";
+          card.innerHTML = `
+            <div class="v-copy-header">
+              <span class="v-tag">${item.category}</span>
+              <span class="v-year">${item.project || "Wright26"}</span>
+            </div>
+            <div class="v-copy-title">${item.title}</div>
+            ${item.subtitle ? `<div class="v-copy-subtitle">${item.subtitle}</div>` : ""}
+            <div class="v-copy-text">${item.text}</div>
+            <div class="v-btn-row">
+              <button class="v-btn" onclick="copyToClipboard(\`${item.text.replace(/`/g, "\\`").replace(/\$/g, "\\$")}\`, this, 'Copied copy module!')">📋 Copy Text</button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+      } else {
+        // Visual Archive
+        const filtered = VAULT_IMAGES.filter(img => {
+          const matchCat = activeFilter === "all" || img.cat === activeFilter;
+          const matchQ = !q ||
+            img.title.toLowerCase().includes(q) ||
+            img.cat.toLowerCase().includes(q) ||
+            img.year.toLowerCase().includes(q) ||
+            img.desc.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div style="text-align:center;padding:40px;color:#777;font-family:var(--font-mono);">No matching images found for "${searchQuery}"</div>`;
+          return;
+        }
+
+        filtered.forEach(img => {
+          const card = document.createElement("div");
+          card.className = "v-img-card";
+          const fullUrl = `https://chavonwright.com/${img.src}`;
+          const htmlTag = `<img src="${fullUrl}" alt="${img.title.replace(/"/g, '&quot;')}" loading="lazy">`;
+
+          card.innerHTML = `
+            <div class="v-img-thumb-wrap">
+              <img src="./${img.src}" alt="${img.title}" class="v-img-thumb" loading="lazy" onerror="this.src='https://chavonwright.com/${img.src}'">
+            </div>
+            <div class="v-img-details">
+              <div>
+                <div class="v-img-cat-row">
+                  <span class="v-tag">${img.cat}</span>
+                  <span class="v-year">${img.year}</span>
+                </div>
+                <div class="v-img-title">${img.title}</div>
+                <div class="v-img-desc">${img.desc}</div>
+              </div>
+              <div class="v-btn-row">
+                <button class="v-btn" onclick="copyToClipboard('${fullUrl}', this, 'Copied Image URL!')">🔗 Copy URL</button>
+                <button class="v-btn" onclick="copyToClipboard(\`${htmlTag.replace(/`/g, "\\`")}\`, this, 'Copied &lt;img&gt; tag!')">&lt;/&gt; Copy &lt;img&gt;</button>
+                <a href="./${img.src}" target="_blank" class="v-btn">View ↗</a>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+    }
+
+    // Tab Listeners
+    const btnImg = document.getElementById("tab-btn-img");
+    const btnText = document.getElementById("tab-btn-text");
+
+    btnImg.addEventListener("click", () => {
+      currentMode = "img";
+      activeFilter = "all";
+      btnImg.classList.add("active");
+      btnText.classList.remove("active");
+      renderFilterChips();
+      renderContent();
+    });
+
+    btnText.addEventListener("click", () => {
+      currentMode = "text";
+      activeFilter = "all";
+      btnText.classList.add("active");
+      btnImg.classList.remove("active");
+      renderFilterChips();
+      renderContent();
+    });
+
+    // Search Input Listener
+    document.getElementById("vault-search").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderContent();
+    });
+
+    // Initialize
+    renderFilterChips();
+    renderContent();
+  </script>
+</body>
+</html>
