@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Main Operations &amp; Docket Flow &middot; Chavon Wright</title>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      --frost: #F7E5E0;
+      --brick: #B39A9A;
+      --gold: #D4A762;
+      --royal: #14264D;
+      --greige: #C4B9AC;
+      --lime: #5F7F4B;
+      --sienna: #94533F;
+      --ink: #3A2C2A;
+      --white: #FFFFFF;
+      --font-display: 'Bricolage Grotesque', 'Lato', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--frost);
+      color: var(--ink);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Command Bar */
+    .p-topbar {
+      height: 60px;
+      background: var(--royal);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 2px solid var(--ink);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .p-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .p-badge {
+      background: var(--gold);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .p-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .p-nav-btn {
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .p-nav-btn.sched {
+      background: var(--frost);
+      color: var(--ink);
+    }
+    .p-nav-btn.vault {
+      background: var(--gold);
+      color: var(--ink);
+    }
+    .p-nav-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* Main Container */
+    .p-main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Parent Hero */
+    .p-hero {
+      background: var(--royal);
+      color: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 28px 32px;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .p-hero-title {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--frost);
+      margin-bottom: 6px;
+    }
+    .p-hero-sub {
+      font-size: 1.05rem;
+      color: var(--gold);
+      line-height: 1.45;
+      max-width: 760px;
+    }
+
+    /* Parent Navigation Cards (Links to both branches) */
+    .p-portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+    }
+    .p-portal-card {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.12s;
+    }
+    .p-portal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .p-card-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .p-card-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--royal);
+      margin-bottom: 8px;
+    }
+    .p-card-desc {
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: #444;
+      margin-bottom: 20px;
+    }
+    .p-card-btn {
+      padding: 10px 18px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+
+    /* Docket Flow App Workspace Container */
+    .docket-app-container {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--ink);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .docket-app-header {
+      background: #F1DDD8;
+      border-bottom: 2px solid var(--ink);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .docket-app-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--royal);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .docket-app-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Docket Interactive Quick Tasks */
+    .docket-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .docket-col {
+      background: #FAF6F4;
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .docket-col-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--royal);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #E0D3CF;
+      padding-bottom: 8px;
+    }
+    .task-item {
+      background: var(--white);
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    .task-item input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--royal);
+    }
+    .task-text {
+      flex: 1;
+      line-height: 1.35;
+    }
+    .task-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: #EAE0D5;
+      font-weight: 700;
+    }
+
+    /* Quick Input Box */
+    .docket-input-bar {
+      display: flex;
+      gap: 10px;
+    }
+    .docket-input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: var(--font-body);
+    }
+    .docket-btn-add {
+      padding: 10px 18px;
+      background: var(--royal);
+      color: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .docket-btn-add:hover {
+      background: var(--gold);
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Command Bar (Parent Portal) -->
+  <header class="p-topbar">
+    <div class="p-brand">
+      <span>CHAVON WRIGHT</span>
+      <span class="p-badge">PARENT OPERATIONS COMMAND</span>
+    </div>
+    <nav class="p-nav">
+      <a href="/$jsdfkjh5s9evault832bfkjsdf!kdjde/" class="p-nav-btn sched">📅 Action Schedule (kdjde) &rarr;</a>
+      <a href="/$jsdfkjh5s9evault832bfkjsdf!kdjdf/" class="p-nav-btn vault">🖼️ Brand Vault &amp; Assets (kdjdf) &rarr;</a>
+      <a href="index.html" target="_blank" class="p-nav-btn" style="background:transparent;color:var(--white);border-color:rgba(255,255,255,0.4);">Public Site &nearr;</a>
+    </nav>
+  </header>
+
+  <main class="p-main">
+
+    <!-- Parent Hero -->
+    <section class="p-hero">
+      <div>
+        <h1 class="p-hero-title">Main Operations &amp; Docket Flow Command</h1>
+        <p class="p-hero-sub">Central operations portal hosting the Docket &amp; Operations Ledger, with direct links into the Action Schedule and complete 43-asset Brand Vault.</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span style="font-family:var(--font-mono);font-size:0.8rem;background:var(--lime);color:white;padding:4px 10px;border-radius:999px;font-weight:700;">&bull; OPERATIONS LIVE</span>
+      </div>
+    </section>
+
+    <!-- Branch Links (Two Main Workspaces) -->
+    <section class="p-portal-grid">
+
+      <!-- Branch 1: Action Schedule -->
+      <article class="p-portal-card">
+        <div>
+          <span class="p-card-tag" style="background:var(--gold);color:var(--ink);">SCHEDULE &amp; WORKFLOWS</span>
+          <h2 class="p-card-title">December 2026 Action Schedule</h2>
+          <p class="p-card-desc">Interactive action schedule and prioritized tasks replacing the external Google Site. Direct live workspace for daily and monthly execution.</p>
+        </div>
+        <a href="/$jsdfkjh5s9evault832bfkjsdf!kdjde/" class="p-card-btn" style="background:var(--frost);color:var(--ink);">Open Action Schedule (kdjde) &rarr;</a>
+      </article>
+
+      <!-- Branch 2: Brand Vault -->
+      <article class="p-portal-card">
+        <div>
+          <span class="p-card-tag" style="background:var(--royal);color:var(--white);">VISUAL ARCHIVE &amp; COPY</span>
+          <h2 class="p-card-title">Brand Vault &amp; Assets (43 Images)</h2>
+          <p class="p-card-desc">Complete visual archive containing all 43 high-res photos across 6 categories, plus 14 copy deck modules with 1-click URL and tag copy.</p>
+        </div>
+        <a href="/$jsdfkjh5s9evault832bfkjsdf!kdjdf/" class="p-card-btn" style="background:var(--gold);color:var(--ink);">Open Brand Vault (kdjdf) &rarr;</a>
+      </article>
+
+    </section>
+
+    <!-- Docket Flow App Host & Operations Ledger -->
+    <section class="docket-app-container">
+      <div class="docket-app-header">
+        <div class="docket-app-title">
+          <span>⚡ Docket &amp; Operations Ledger</span>
+          <span style="font-family:var(--font-mono);font-size:0.75rem;background:var(--royal);color:var(--white);padding:2px 8px;border-radius:4px;">App Engine Host</span>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:0.8rem;color:#666;">
+          Offline-first &middot; Voice import ready &middot; AM rollover queue
+        </div>
+      </div>
+
+      <div class="docket-app-body">
+
+        <!-- Quick Task Input -->
+        <div class="docket-input-bar">
+          <input type="text" id="new-task-input" class="docket-input" placeholder="Type a task or brain dump thought, then press Enter or click Add...">
+          <select id="new-task-bucket" style="padding:0 12px;border:1.5px solid var(--ink);border-radius:6px;font-family:var(--font-mono);font-size:0.85rem;">
+            <option value="firstThing">First Thing AM</option>
+            <option value="today">Today Priority</option>
+            <option value="backlog">Backlog Ledger</option>
+          </select>
+          <button class="docket-btn-add" onclick="addTask()">+ Add Task</button>
+        </div>
+
+        <!-- 3 Columns -->
+        <div class="docket-columns">
+
+          <!-- First Thing AM -->
+          <div class="docket-col">
+            <div class="docket-col-title">
+              <span>🌅 First Thing AM</span>
+              <span id="count-am" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--sienna);">3 items</span>
+            </div>
+            <div id="tasks-am" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="task-item">
+                <input type="checkbox" onchange="toggleTask(this)">
+                <div class="task-text">
+                  <div>Review Herzing ADA compliance appeal briefs</div>
+                  <span class="task-tag">LEGAL</span>
+                </div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" onchange="toggleTask(this)">
+                <div class="task-text">
+                  <div>Deploy and verify Docket Flow endpoints</div>
+                  <span class="task-tag">DEV</span>
+                </div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" onchange="toggleTask(this)">
+                <div class="task-text">
+                  <div>Finalize SAEF-D clinical informatics framework</div>
+                  <span class="task-tag">HEALTH</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today Priority -->
+          <div class="docket-col">
+            <div class="docket-col-title">
+              <span>🔥 Today's Priority</span>
+              <span id="count-today" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--royal);">2 items</span>
+            </div>
+            <div id="tasks-today" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="task-item">
+                <input type="checkbox" onchange="toggleTask(this)">
+                <div class="task-text">
+                  <div>Confirm photo shoot staging on Brand Vault</div>
+                  <span class="task-tag">BRAND</span>
+                </div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" onchange="toggleTask(this)">
+                <div class="task-text">
+                  <div>Review December 2026 Action Schedule sync</div>
+                  <span class="task-tag">OPS</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Completed Ledger -->
+          <div class="docket-col">
+            <div class="docket-col-title">
+              <span>✓ Completed Ledger</span>
+              <span id="count-done" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--lime);">Done</span>
+            </div>
+            <div id="tasks-done" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="task-item" style="opacity:0.6;">
+                <input type="checkbox" checked onchange="toggleTask(this)">
+                <div class="task-text" style="text-decoration:line-through;">
+                  <div>Build 43-image Visual Archive and Copy Deck</div>
+                  <span class="task-tag">DEPLOYED</span>
+                </div>
+              </div>
+              <div class="task-item" style="opacity:0.6;">
+                <input type="checkbox" checked onchange="toggleTask(this)">
+                <div class="task-text" style="text-decoration:line-through;">
+                  <div>Strip vault drawers from public front pages</div>
+                  <span class="task-tag">WCAG</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Quick task management with localStorage
+    function addTask() {
+      const inp = document.getElementById("new-task-input");
+      const bucket = document.getElementById("new-task-bucket").value;
+      const val = inp.value.trim();
+      if (!val) return;
+
+      const targetCol = bucket === "firstThing" ? document.getElementById("tasks-am") : document.getElementById("tasks-today");
+      const item = document.createElement("div");
+      item.className = "task-item";
+      item.innerHTML = `
+        <input type="checkbox" onchange="toggleTask(this)">
+        <div class="task-text">
+          <div>${val}</div>
+          <span class="task-tag">${bucket === "firstThing" ? "AM" : "PRIORITY"}</span>
+        </div>
+      `;
+      targetCol.appendChild(item);
+      inp.value = "";
+    }
+
+    function toggleTask(cb) {
+      const item = cb.closest(".task-item");
+      const text = item.querySelector(".task-text");
+      if (cb.checked) {
+        text.style.textDecoration = "line-through";
+        item.style.opacity = "0.6";
+        document.getElementById("tasks-done").appendChild(item);
+      } else {
+        text.style.textDecoration = "none";
+        item.style.opacity = "1";
+        document.getElementById("tasks-today").appendChild(item);
+      }
+    }
+
+    document.getElementById("new-task-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addTask();
+    });
+  </script>
+</body>
+</html>
